@@ -851,15 +851,21 @@ function dayAfter(d){
 function fyList(){
   var out=[], start=String((S.co&&S.co.fyStart)||"");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(start)) return out;
-  var md=fyEndMD(), last=start;
-  allVouchers().forEach(function(v){ if(v.date && v.date>last) last=v.date; });
+  var md=fyEndMD(), last=start, first=start;
+  allVouchers().forEach(function(v){
+    if(!v.date) return;
+    if(v.date>last) last=v.date;
+    if(v.date<first) first=v.date;
+  });
   var t=todayISO(); if(t>last) last=t;
   var from=start, n=0;
   while(n<80){
     n++;
     var y=parseInt(from.slice(0,4),10), to=y+"-"+md;
     if(to<from) to=(y+1)+"-"+md;
-    out.push({n:n, from:from, to:to, label:"제"+n+"기"});
+    /* 설립 전에 잡은 전표(채무 인수 등)도 제1기에 넣는다 — 어느 기수에도 안 들면 기수로 볼 때 사라진다.
+       기수의 끝은 회계기간 시작일 기준 그대로 둔다 */
+    out.push({n:n, from:(n===1 && first<from ? first : from), to:to, label:"제"+n+"기"});
     if(to>=last) break;
     from=dayAfter(to);
   }
@@ -4889,6 +4895,17 @@ function backupJson(){
     vouchers:S.vouchers, trash:S.trash
   }, null, 1);
 }
+/* 같은 회사인가 — 사업자번호가 둘 다 있으면 그걸로, 없으면 이름으로 본다.
+   빈 회사라도 검사한다. 아직 안 옮긴 회사에 남의 백업을 올리는 게 가장 흔한 사고다. */
+function sameCompany(cur, bak){
+  if(!bak) return true;
+  var d1=String(cur.bizno||"").replace(/[^0-9]/g,""), d2=String(bak.bizno||"").replace(/[^0-9]/g,"");
+  if(d1.length===10 && d2.length===10) return d1===d2;
+  function nm(x){ return String(x||"").replace(/주식회사|유한회사|[(（]주[)）]|㈜|\s/g,"").toLowerCase(); }
+  var a=nm(cur.name), b=nm(bak.name);
+  if(!a || !b) return true;
+  return a===b;
+}
 async function restoreJson(text){
   var d;
   try{ d=JSON.parse(text); }catch(e){ toast("JSON 파일이 아닙니다"); return; }
@@ -4896,6 +4913,17 @@ async function restoreJson(text){
     toast("이 앱에서 만든 백업 파일이 아닙니다"); return;
   }
   if(!S.db){ toast("저장소에 연결되지 않아 되살릴 수 없습니다"); return; }
+  /* 다른 회사 장부에 올리는 사고를 막는다 — 전표가 섞이고 회사 이름까지 바뀐다 */
+  if(!sameCompany(S.co, d.company)){
+    var bn=(d.company&&d.company.name)||"(이름 없음)", cn=S.co.name||"(이름 없음)";
+    var warn="다른 회사의 백업 파일 같습니다.\n\n"
+      + "지금 열린 회사 · "+cn+(S.co.bizno?" ("+S.co.bizno+")":"")+"\n"
+      + "백업 파일 회사 · "+bn+(d.company&&d.company.bizno?" ("+d.company.bizno+")":"")+"\n\n"
+      + "계속하면 전표 "+(d.vouchers||[]).length+"장이 지금 회사 장부에 들어가고,\n"
+      + "회사 이름도 「"+bn+"」으로 바뀝니다.\n\n"
+      + "맞는 회사로 바꾸시려면 「취소」를 누르세요.";
+    if(!confirm(warn)) return;
+  }
   var have={}; S.accounts.forEach(function(a){ have[a.code]=1; });
   var accounts=S.accounts.slice();
   (d.accounts||[]).forEach(function(a){ if(a && a.code && !have[a.code]) accounts.push(a); });
