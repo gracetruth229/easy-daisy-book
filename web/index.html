@@ -29,6 +29,56 @@
   --f-b:-apple-system,BlinkMacSystemFont,"Segoe UI",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   --f-m:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Pretendard,ui-monospace,monospace;
 }
+
+/* ---------- 회사별 화면 톤 ---------- */
+:root[data-tone="rose"]{
+  --paper:#FCF1F3; --surface-2:#FBE8EC; --surface-3:#FEF7F8;
+  --ink:#3B0A18; --ink-2:#5B2231; --ink-3:#8A5A66; --ink-4:#C6A0AA;
+  --rule:#F0CFD7; --rule-soft:#F8E5EA;
+  --accent:#C2385B; --accent-deep:#9E2646; --accent-soft:#FBE6EC;
+  --navy:#3B0A18; --navy-2:#8E2244;
+  --sh-btn:0 8px 18px -6px rgba(194,56,91,.45);
+}
+:root[data-tone="coral"]{
+  --paper:#FEF3EE; --surface-2:#FDE8DE; --surface-3:#FFF8F4;
+  --ink:#43220F; --ink-2:#643C25; --ink-3:#94705C; --ink-4:#D0B2A1;
+  --rule:#F5D6C4; --rule-soft:#FBE9DE;
+  --accent:#CC5A2B; --accent-deep:#A64520; --accent-soft:#FDEADF;
+  --navy:#43220F; --navy-2:#9E4520;
+  --sh-btn:0 8px 18px -6px rgba(204,90,43,.45);
+}
+:root[data-tone="mint"]{
+  --paper:#ECF7F4; --surface-2:#DFF1EC; --surface-3:#F4FBF9;
+  --ink:#06302A; --ink-2:#234B44; --ink-3:#547B73; --ink-4:#9CBDB6;
+  --rule:#C4E3DB; --rule-soft:#DDF0EA;
+  --accent:#0E9488; --accent-deep:#0A7268; --accent-soft:#DDF3EF;
+  --navy:#06302A; --navy-2:#0F6F64;
+  --sh-btn:0 8px 18px -6px rgba(14,148,136,.45);
+}
+:root[data-tone="sage"]{
+  --paper:#F1F5EC; --surface-2:#E6EEDD; --surface-3:#F7FAF3;
+  --ink:#23301A; --ink-2:#41512F; --ink-3:#6E805C; --ink-4:#AEBE9C;
+  --rule:#D4E0C4; --rule-soft:#E7EFDC;
+  --accent:#5A8144; --accent-deep:#446430; --accent-soft:#E6F0DA;
+  --navy:#23301A; --navy-2:#4A6E35;
+  --sh-btn:0 8px 18px -6px rgba(90,129,68,.45);
+}
+:root[data-tone="lavender"]{
+  --paper:#F3F1FC; --surface-2:#E9E5FA; --surface-3:#F9F8FE;
+  --ink:#241A4A; --ink-2:#3F3468; --ink-3:#6B5F96; --ink-4:#ABA1CE;
+  --rule:#D9D2F1; --rule-soft:#EAE5F9;
+  --accent:#6D5BD0; --accent-deep:#5544AE; --accent-soft:#EAE6FB;
+  --navy:#241A4A; --navy-2:#53429F;
+  --sh-btn:0 8px 18px -6px rgba(109,91,208,.45);
+}
+:root[data-tone="sky"]{
+  --paper:#EDF6FB; --surface-2:#DFEFF8; --surface-3:#F5FAFD;
+  --ink:#062C3D; --ink-2:#22485C; --ink-3:#517387; --ink-4:#9DBACA;
+  --rule:#C6E0EE; --rule-soft:#DEEEF7;
+  --accent:#0E7FA8; --accent-deep:#0A6184; --accent-soft:#DFF0F8;
+  --navy:#062C3D; --navy-2:#0F6E92;
+  --sh-btn:0 8px 18px -6px rgba(14,127,168,.45);
+}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
     --paper:#070D1A; --surface:#0F1830; --surface-2:#16223F; --surface-3:#0C1428;
     --ink:#E9EFFB; --ink-2:#AFC0DE; --ink-3:#7D91B8; --ink-4:#566A92;
@@ -59,6 +109,70 @@
   --sh-2:0 14px 34px rgba(0,0,0,.55);
   --sh-btn:0 8px 18px -6px rgba(91,140,255,.4);
   --r-card:18px; --r-btn:12px; --r-in:10px;
+}
+
+/* 어두운 화면에서는 강조색만 회사 톤을 따른다 */
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"])[data-tone="rose"]{
+  --accent:#FF8DA6; --accent-deep:#FFC0CE; --accent-soft:#40202A;
+  --navy-2:#FF8DA6;
+  --sh-btn:0 8px 18px -6px rgba(255,141,166,.4);
+}
+:root:not([data-theme="light"])[data-tone="coral"]{
+  --accent:#FF9A6B; --accent-deep:#FFC7A8; --accent-soft:#3A2419;
+  --navy-2:#FF9A6B;
+  --sh-btn:0 8px 18px -6px rgba(255,154,107,.4);
+}
+:root:not([data-theme="light"])[data-tone="mint"]{
+  --accent:#4FD6C4; --accent-deep:#9FEDE2; --accent-soft:#10332F;
+  --navy-2:#4FD6C4;
+  --sh-btn:0 8px 18px -6px rgba(79,214,196,.4);
+}
+:root:not([data-theme="light"])[data-tone="sage"]{
+  --accent:#9CC77F; --accent-deep:#C6E3B3; --accent-soft:#1E2A17;
+  --navy-2:#9CC77F;
+  --sh-btn:0 8px 18px -6px rgba(156,199,127,.4);
+}
+:root:not([data-theme="light"])[data-tone="lavender"]{
+  --accent:#A794FF; --accent-deep:#CFC4FF; --accent-soft:#241E3F;
+  --navy-2:#A794FF;
+  --sh-btn:0 8px 18px -6px rgba(167,148,255,.4);
+}
+:root:not([data-theme="light"])[data-tone="sky"]{
+  --accent:#58BDE6; --accent-deep:#A9DDF2; --accent-soft:#102A36;
+  --navy-2:#58BDE6;
+  --sh-btn:0 8px 18px -6px rgba(88,189,230,.4);
+}
+}
+:root[data-theme="dark"][data-tone="rose"]{
+  --accent:#FF8DA6; --accent-deep:#FFC0CE; --accent-soft:#40202A;
+  --navy-2:#FF8DA6;
+  --sh-btn:0 8px 18px -6px rgba(255,141,166,.4);
+}
+:root[data-theme="dark"][data-tone="coral"]{
+  --accent:#FF9A6B; --accent-deep:#FFC7A8; --accent-soft:#3A2419;
+  --navy-2:#FF9A6B;
+  --sh-btn:0 8px 18px -6px rgba(255,154,107,.4);
+}
+:root[data-theme="dark"][data-tone="mint"]{
+  --accent:#4FD6C4; --accent-deep:#9FEDE2; --accent-soft:#10332F;
+  --navy-2:#4FD6C4;
+  --sh-btn:0 8px 18px -6px rgba(79,214,196,.4);
+}
+:root[data-theme="dark"][data-tone="sage"]{
+  --accent:#9CC77F; --accent-deep:#C6E3B3; --accent-soft:#1E2A17;
+  --navy-2:#9CC77F;
+  --sh-btn:0 8px 18px -6px rgba(156,199,127,.4);
+}
+:root[data-theme="dark"][data-tone="lavender"]{
+  --accent:#A794FF; --accent-deep:#CFC4FF; --accent-soft:#241E3F;
+  --navy-2:#A794FF;
+  --sh-btn:0 8px 18px -6px rgba(167,148,255,.4);
+}
+:root[data-theme="dark"][data-tone="sky"]{
+  --accent:#58BDE6; --accent-deep:#A9DDF2; --accent-soft:#102A36;
+  --navy-2:#58BDE6;
+  --sh-btn:0 8px 18px -6px rgba(88,189,230,.4);
 }
 
 *{box-sizing:border-box;}
@@ -312,6 +426,15 @@ table.fs td.n{width:140px;}
 .cowho{display:flex;align-items:center;gap:8px;padding:8px 3px 0;font-size:11px;color:var(--ink-4);
   flex-wrap:wrap;}
 .cowho span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px;}
+.tones{display:flex;flex-wrap:wrap;gap:9px;padding:16px 18px 4px;}
+.toneb{display:flex;flex-direction:column;align-items:center;gap:6px;width:74px;padding:11px 6px 9px;
+  border:1px solid var(--rule);border-radius:var(--r-btn);background:var(--surface);cursor:pointer;}
+.toneb:hover{border-color:var(--accent);}
+.toneb.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);}
+.toneb[disabled]{opacity:.45;cursor:default;}
+.tonec{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);}
+.tonet{font-size:11.5px;font-weight:600;color:var(--ink-2);}
+.toneb.on .tonet{color:var(--accent-deep);}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 8px 26px -8px rgba(0,0,0,.45);z-index:99;opacity:0;pointer-events:none;transition:opacity .18s;}
 .toast.show{opacity:1;}
 @media (prefers-reduced-motion:reduce){.toast{transition:none;}}
@@ -509,6 +632,19 @@ var DEFAULT_ACCOUNTS=[
   {code:"9980000", name:"법인세"}
 ];
 
+
+/* ---------- 회사별 화면 톤 ---------- */
+var TONES=[{k:"",t:"코발트",c:"#0052FF"},{k:"rose",t:"로즈",c:"#C2385B"},{k:"coral",t:"산호",c:"#CC5A2B"},{k:"mint",t:"민트",c:"#0E9488"},{k:"sage",t:"세이지",c:"#5A8144"},{k:"lavender",t:"라벤더",c:"#6D5BD0"},{k:"sky",t:"하늘",c:"#0E7FA8"}];
+function toneName(k){
+  var t=""; TONES.forEach(function(x){ if(x.k===(k||"")) t=x.t; });
+  return t || "코발트";
+}
+function applyTone(){
+  var k=String((S.co && S.co.tone) || "");
+  var ok=false; TONES.forEach(function(x){ if(x.k===k) ok=true; });
+  var r=document.documentElement;
+  if(ok && k) r.setAttribute("data-tone", k); else r.removeAttribute("data-tone");
+}
 
 /* ---------- 상수 ---------- */
 var VTYPES = ["은행거래","외상거래","대체거래"];
@@ -4837,7 +4973,13 @@ function loadCompanies(auto){
 function openCompany(c){
   S.cid=c.cid; S.role=c.role||"viewer";
   try{ localStorage.setItem("gongan-last-cid", c.cid); }catch(e){}
-  S.co={name:c.name||"", fyLabel:"", fyStart:""};
+  S.co={name:c.name||"", fyLabel:"", fyStart:"", tone:""};
+  /* 화면 톤은 회사 문서에 있다 — 이름·기수는 건드리지 않는다 */
+  FS.collection("companies").doc(c.cid).get().then(function(d){
+    if(!d.exists) return;
+    S.co.tone = String((d.data()||{}).tone || "");
+    applyTone(); render();
+  }).catch(function(){});
   S.accounts=[]; S.vouchers=[]; S.trash=[]; S.partners=[]; S.projects=[];
   S.recon={}; S.vat={}; S.closes={}; S.closeLog=[]; S.recur=[]; S.docs=[];
   S.draft=null; S.editId=null; S.view="entry";
@@ -4909,6 +5051,28 @@ function viewOrg(){
     c1.appendChild(bar);
   }
   wrap.appendChild(c1);
+
+  /* 화면 톤 */
+  var c3=el("div",{class:"card", style:"margin-top:16px;"});
+  c3.appendChild(el("div",{class:"ch"},[
+    el("span",{text:"화면 톤"}),
+    el("span",{class:"tag b", text:toneName(S.co.tone)})
+  ]));
+  var tone=el("div",{class:"tones"});
+  TONES.forEach(function(x){
+    var on=(String(S.co.tone||"")===x.k);
+    var b=el("button",{class:"toneb"+(on?" on":""), title:x.t});
+    b.appendChild(el("span",{class:"tonec", style:"background:"+x.c}));
+    b.appendChild(el("span",{class:"tonet", text:x.t}));
+    if(!canOwn()) b.setAttribute("disabled","disabled");
+    b.addEventListener("click", function(){ setTone(x.k); });
+    tone.appendChild(b);
+  });
+  c3.appendChild(tone);
+  c3.appendChild(el("div",{class:"note", text:canOwn()
+    ? "회사마다 바탕색이 달라집니다. 회사를 여럿 오갈 때 지금 어느 장부를 보고 있는지 한눈에 갈립니다. 차변·대변 숫자 색은 어느 톤에서나 같습니다."
+    : "바탕색은 소유자만 바꿀 수 있습니다."}));
+  wrap.appendChild(c3);
 
   /* 사용자 */
   var c2=el("div",{class:"card", style:"margin-top:16px;"});
@@ -5023,6 +5187,18 @@ function boot(){
     }
     loadCompanies(true);
   });
+}
+
+/* 회사 톤 고르기 */
+function setTone(k){
+  if(!canOwn()){ toast("소유자만 바꿀 수 있습니다"); return; }
+  if(!S.cid) return;
+  S.co.tone = k;
+  applyTone();
+  render();
+  FS.collection("companies").doc(S.cid).set({tone:k, updatedAt:new Date().toISOString()}, {merge:true})
+    .then(function(){ toast(toneName(k)+" 톤으로 바꿨습니다"); })
+    .catch(function(){ toast("저장하지 못했습니다"); });
 }
 
 /* 회사 하나에 걸리는 구독 — 아티팩트와 웹 빌드가 같이 쓴다 */
@@ -5177,6 +5353,7 @@ function renderCosw(){
   box.appendChild(who);
 }
 function render(){
+  applyTone();
   $("#coName").textContent = S.co.name + (S.co.fyLabel ? " · "+S.co.fyLabel : "");
   renderCosw();
   renderPeriod(); renderNav(); renderStatus(); renderView();
