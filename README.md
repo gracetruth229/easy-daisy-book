@@ -1,4 +1,4 @@
-# ㈜공간네트웍스 재무관리시스템
+# Easy Book
 
 엑셀로 쓰던 월별 회계보고를 그대로 옮긴 **웹 회계장부**입니다.
 설치할 것도, 로그인할 것도 없습니다. 브라우저에서 열면 바로 씁니다.
@@ -79,8 +79,8 @@
 파일 하나짜리라 받아서 열기만 하면 됩니다.
 
 ```bash
-git clone https://github.com/<계정>/gongan-ledger.git
-cd gongan-ledger
+git clone https://github.com/gracetruth229/easy-daisy-book.git
+cd easy-daisy-book
 ```
 
 `index.html`을 브라우저로 열면 끝입니다. 빌드 도구도 서버도 필요 없습니다.
