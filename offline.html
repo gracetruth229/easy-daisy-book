@@ -216,6 +216,17 @@ input[type=number]{-moz-appearance:textfield;}
 .per{margin:0 12px 14px;}
 .per label{display:block;font-size:11.5px;font-family:var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px;}
 .per select{width:100%;height:36px;font-size:14.5px;}
+.pnav{display:flex;gap:5px;align-items:center;}
+.pnav select{flex:1;min-width:0;}
+.pbtn{flex:none;width:30px;height:36px;padding:0;display:grid;place-items:center;cursor:pointer;
+  border:1px solid var(--rule);border-radius:var(--r-in);background:var(--surface);color:var(--ink-2);}
+.pbtn:hover:not([disabled]){border-color:var(--accent);color:var(--accent-deep);}
+.pbtn[disabled]{opacity:.32;cursor:default;}
+.prange{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;
+  margin-top:6px;min-height:18px;font-size:11.5px;color:var(--ink-3);font-family:var(--f-m);}
+.pmode{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--surface);}
+.pmode button{border:0;background:transparent;padding:2px 10px;font-size:11.5px;cursor:pointer;color:var(--ink-3);}
+.pmode button.on{background:var(--accent-soft);color:var(--accent-deep);font-weight:700;}
 .nav{display:flex;flex-direction:column;gap:1px;padding:0 8px;}
 .nav button{display:flex;align-items:center;gap:10px;padding:9.5px 11px;border:0;border-radius:6px;background:none;font-size:15px;color:var(--ink-2);font-weight:500;text-align:left;cursor:pointer;width:100%;}
 .nav button:hover{background:var(--surface-2);}
@@ -492,7 +503,12 @@ table.fs.two td.n:last-child{color:var(--accent-deep);}
     <div class="co" id="coName">회사 불러오는 중…</div>
     <div class="per">
       <label for="periodSel">기간</label>
-      <select id="periodSel"></select>
+      <div class="pnav">
+        <button type="button" class="pbtn" id="perPrev" title="이전 기간" aria-label="이전 기간"></button>
+        <select id="periodSel"></select>
+        <button type="button" class="pbtn" id="perNext" title="다음 기간" aria-label="다음 기간"></button>
+      </div>
+      <div class="prange" id="perRange"></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="sfoot" id="status"><span class="dot"></span>저장소 연결 중…</div>
@@ -972,6 +988,91 @@ function renderNav(){
     nav.appendChild(b);
   });
 }
+/* ---------- 기간 앞뒤로 넘기기 ----------
+   기수를 보고 있으면 기수끼리, 월을 보고 있으면 월끼리 움직인다 */
+function periodSteps(){
+  var R=periodRange();
+  if(R.kind==="fy") return fyList().map(function(f){ return "fy:"+f.n; });
+  if(R.kind==="month") return months();
+  return [];
+}
+function stepPeriod(dir){
+  var R=periodRange(), p=String(S.period||"all");
+  if(R.kind==="all"){
+    if(dir>0) return;
+    var fys=fyList(), ms=months();
+    if(fys.length>1) S.period="fy:"+fys[fys.length-1].n;
+    else if(ms.length) S.period=ms[ms.length-1];
+    else return;
+  } else {
+    var st=periodSteps(), i=st.indexOf(p), j=i+dir;
+    if(i<0 || j<0 || j>=st.length) return;
+    S.period=st[j];
+  }
+  render();
+}
+/* 기수로 보다가 월로, 월로 보다가 기수로 — 보던 자리를 이어서 */
+function switchMode(mode){
+  var R=periodRange();
+  if(mode==="fy"){
+    if(R.kind==="fy") return;
+    var f=fyContaining(R.kind==="month" ? R.to : todayISO()) || fyList().slice(-1)[0];
+    if(!f) return;
+    S.period="fy:"+f.n;
+  } else {
+    if(R.kind==="month") return;
+    var ms=months();
+    if(!ms.length) return;
+    var pick=ms[ms.length-1];
+    if(R.kind==="fy"){
+      var inside=ms.filter(function(m){ return m>=R.from.slice(0,7) && m<=R.to.slice(0,7); });
+      if(inside.length) pick=inside[inside.length-1];
+    }
+    S.period=pick;
+  }
+  render();
+}
+function renderPeriodNav(){
+  var bp=$("#perPrev"), bn=$("#perNext"), box=$("#perRange");
+  if(!bp || !bn || !box) return;
+  if(!bp.getAttribute("data-ready")){
+    bp.innerHTML=svg("M12.4 4.6L7 10l5.4 5.4",16);
+    bn.innerHTML=svg("M7.6 4.6L13 10l-5.4 5.4",16);
+    bp.addEventListener("click", function(){ stepPeriod(-1); });
+    bn.addEventListener("click", function(){ stepPeriod(1); });
+    bp.setAttribute("data-ready","1");
+  }
+  var R=periodRange(), st=periodSteps(), i=st.indexOf(String(S.period||"all"));
+  if(R.kind==="all"){
+    bp.disabled = !(fyList().length>1 || months().length);
+    bn.disabled = true;
+  } else {
+    bp.disabled = i<=0;
+    bn.disabled = i<0 || i>=st.length-1;
+  }
+  box.innerHTML="";
+  box.appendChild(el("span",{text: R.kind==="all" ? "" : R.from+" ~ "+R.to}));
+  if(fyList().length>1){
+    var sw=el("span",{class:"pmode"});
+    [["fy","기수"],["month","월"]].forEach(function(x){
+      var b=el("button",{type:"button", text:x[1]});
+      if(R.kind===x[0]) b.className="on";
+      b.addEventListener("click", function(){ switchMode(x[0]); });
+      sw.appendChild(b);
+    });
+    box.appendChild(sw);
+  }
+}
+/* 지금 몇 기인가 — 회계기간 시작일이 있으면 날짜로 센다 */
+function fyNow(){
+  var fys=fyList();
+  if(!fys.length) return null;
+  return fyContaining(todayISO()) || fys[fys.length-1];
+}
+function coLabel(){
+  var f=fyNow(), lab = f ? f.label : (S.co.fyLabel||"");
+  return (S.co.name||"") + (lab ? " · "+lab : "");
+}
 function renderPeriod(){
   var sel=$("#periodSel"), cur=S.period; sel.innerHTML="";
   sel.appendChild(el("option",{value:"all", text:"전체 기간"}));
@@ -994,6 +1095,7 @@ function renderPeriod(){
   sel.value = cur;
   if(sel.value !== cur){ S.period="all"; sel.value="all"; }
   sel.onchange=function(){ S.period=sel.value; render(); };
+  renderPeriodNav();
 }
 function renderStatus(){
   var g=globalBalance(), ok=Math.abs(g.diff)<0.5 && S.vouchers.length>0;
@@ -3389,7 +3491,7 @@ function plBalances(from, to){
   var m={};
   S.vouchers.forEach(function(v){
     var d=String(v.date||"");
-    if(d<from || d>to) return;
+    if(d<from || d>to || v.carryFy) return;
     (v.lines||[]).forEach(function(l){
       if(!l.code || !isPL(l.code)) return;
       m[l.code]=(m[l.code]||0)+(+l.dr||0)-(+l.cr||0);
@@ -3397,20 +3499,8 @@ function plBalances(from, to){
   });
   return m;
 }
-function makeCarry(fy){
-  if(!fy) return;
-  if(carryOf(fy.n)){ toast("이미 이월 전표가 있습니다"); return; }
-  if(isClosed(fy.to)){
-    alert("제"+fy.n+"기 마지막 달이 마감되어 있어 이월 전표를 만들 수 없습니다." + "\n\n"
-      + "재무제표 화면에서 그 달의 마감을 잠시 푸신 뒤 다시 눌러 주세요.");
-    return;
-  }
-  var have=false;
-  S.accounts.forEach(function(a){ if(a.code===CARRY_ACCT) have=true; });
-  if(!have){
-    alert("계정과목에 처분전이익잉여금(377)이 없습니다. 먼저 만들어 주세요.");
-    return;
-  }
+/* 이월 전표 줄을 계산한다 — 없으면 null */
+function buildCarry(fy){
   var m=plBalances(fy.from, fy.to), lines=[], net=0;
   Object.keys(m).sort().forEach(function(c){
     var b=Math.round(m[c]);
@@ -3419,23 +3509,193 @@ function makeCarry(fy){
     lines.push({code:c, name:accName(c), project:"", partner:"", bizno:"",
       memo:"제"+fy.n+"기 결산 이월", dr:(b<0?-b:0), cr:(b>0?b:0)});
   });
-  if(!lines.length){ toast("이월할 손익이 없습니다"); return; }
+  if(!lines.length) return null;
   /* 손익계정 합이 차변쪽(+)이면 비용이 많았다는 뜻이라 손실이다 */
   var profit=-net;
   lines.push({code:CARRY_ACCT, name:accName(CARRY_ACCT), project:"", partner:"", bizno:"",
     memo:"제"+fy.n+"기 "+(profit>=0?"이익":"손실")+" 이월",
     dr:(profit<0?-profit:0), cr:(profit>0?profit:0)});
-  var msg="제"+fy.n+"기 결산 이월 전표를 만듭니다." + "\n\n"
-    + "기간 · "+fy.from+" ~ "+fy.to + "\n"
-    + "손익계정 "+(lines.length-1)+"개를 0으로 텁니다" + "\n"
-    + (profit>=0?"당기순이익 ":"당기순손실 ")+fmt0(Math.abs(profit))+"원을 처분전이익잉여금으로 옮깁니다" + "\n\n"
+  return {lines:lines, profit:profit};
+}
+function writeCarry(fy, c){
+  /* 되돌렸다 다시 넘기면 새 전표가 생긴다 — 예전 것은 삭제이력에 남는다 */
+  var id=fy.to.replace(/-/g,"")+"-carry"+fy.n+"-"+Math.random().toString(36).slice(2,6);
+  persistVoucher(id, {date:fy.to, type:"대체거래", memo:"제"+fy.n+"기 결산 이월", lines:c.lines,
+    carryFy:fy.n, updatedAt:new Date().toISOString(), unlocked:false});
+}
+function carryAcctOK(){
+  var have=false;
+  S.accounts.forEach(function(a){ if(a.code===CARRY_ACCT) have=true; });
+  if(!have) alert("계정과목에 처분전이익잉여금(377)이 없습니다. 먼저 만들어 주세요.");
+  return have;
+}
+function makeCarry(fy){
+  if(!fy) return;
+  if(carryOf(fy.n)){ toast("이미 이월 전표가 있습니다"); return; }
+  if(isClosed(fy.to)){
+    alert("제"+fy.n+"기 마지막 달이 마감되어 있어 이월 전표를 만들 수 없습니다.\n\n"
+      + "재무제표 화면에서 그 달의 마감을 잠시 푸신 뒤 다시 눌러 주세요.");
+    return;
+  }
+  if(!carryAcctOK()) return;
+  var c=buildCarry(fy);
+  if(!c){ toast("이월할 손익이 없습니다"); return; }
+  var msg="제"+fy.n+"기 결산 이월 전표를 만듭니다.\n\n"
+    + "기간 · "+fy.from+" ~ "+fy.to+"\n"
+    + "손익계정 "+(c.lines.length-1)+"개를 0으로 텁니다\n"
+    + (c.profit>=0?"당기순이익 ":"당기순손실 ")+fmt0(Math.abs(c.profit))+"원을 처분전이익잉여금으로 옮깁니다\n\n"
     + "이 전표가 있어야 다음 기수 재무상태표가 맞습니다.";
   if(!confirm(msg)) return;
-  persistVoucher(fy.to.replace(/-/g,"")+"-carry"+fy.n, {
-    date:fy.to, type:"대체거래", memo:"제"+fy.n+"기 결산 이월", lines:lines,
-    carryFy:fy.n, updatedAt:new Date().toISOString(), unlocked:false});
+  writeCarry(fy, c);
   toast("제"+fy.n+"기 결산 이월 전표를 만들었습니다");
   render();
+}
+
+/* ---------- 기수 넘기기 · 되돌리기 ---------- */
+function fyMonths(fy){
+  var out=[], m=fy.from.slice(0,7), end=fy.to.slice(0,7), g=0;
+  while(m<=end && g++<40){
+    out.push(m);
+    var y=parseInt(m.slice(0,4),10), mm=parseInt(m.slice(5,7),10)+1;
+    if(mm>12){ y++; mm=1; }
+    m=y+"-"+(mm<10?"0":"")+mm;
+  }
+  return out;
+}
+/* 넘기면서 잠근 달 — 되돌릴 때 이것만 푼다 */
+function fyLockedByRoll(fy){
+  return fyMonths(fy).filter(function(m){ var x=(S.closes||{})[m]; return x && +x.fy===+fy.n; });
+}
+/* 끝난 기수를 닫는다 — 이월 전표를 만들고, 그 기수의 달을 모두 잠그고, 다음 기수로 옮겨 간다.
+   넘기면서 잠근 달에는 표시(fy)를 남겨, 되돌릴 때 원래 따로 잠가 둔 달은 그대로 둔다. */
+function rollFy(fy){
+  if(!fy) return;
+  if(todayISO()<=fy.to){ alert("제"+fy.n+"기가 아직 끝나지 않았습니다 ("+fy.to+" 까지)."); return; }
+  var done=carryOf(fy.n), c=null;
+  if(!done){
+    if(isClosed(fy.to)){
+      alert("제"+fy.n+"기 마지막 달("+monthName(ym(fy.to))+")이 이미 잠겨 있어 이월 전표를 넣을 수 없습니다.\n\n"
+        + "그 달 마감을 푸신 뒤 다시 눌러 주세요. 넘기면서 다시 잠급니다.");
+      return;
+    }
+    if(!carryAcctOK()) return;
+    c=buildCarry(fy);
+  }
+  var ms=fyMonths(fy), toLock=ms.filter(function(m){ return !(S.closes||{})[m]; });
+  var nx=fyOf(fy.n+1);
+  var msg="제"+fy.n+"기를 닫고 "+(nx?nx.label:"다음 기수")+"로 넘어갑니다.\n\n"
+    + "기간 · "+fy.from+" ~ "+fy.to+"\n\n"
+    + (done ? "① 결산 이월 — 이미 했습니다\n"
+            : (c ? "① 결산 이월 전표를 만듭니다\n     "+(c.profit>=0?"당기순이익 ":"당기순손실 ")+fmt0(Math.abs(c.profit))+"원 → 처분전이익잉여금\n"
+                 : "① 이월할 손익이 없어 이월 전표는 만들지 않습니다\n"))
+    + (toLock.length ? "② "+ms.length+"개월 가운데 열려 있는 "+toLock.length+"개월을 잠급니다\n"
+                     : "② 모든 달이 이미 잠겨 있습니다\n")
+    + "③ 기간을 "+(nx?nx.label:"다음 기수")+"로 옮깁니다\n\n"
+    + "고칠 일이 생기면 「되돌리기」로 언제든 다시 열 수 있습니다.";
+  if(!confirm(msg)) return;
+  if(c) writeCarry(fy, c);
+  if(toLock.length){
+    var now=new Date().toISOString();
+    if(!S.closes) S.closes={};
+    if(!S.closeLog) S.closeLog=[];
+    toLock.forEach(function(m){
+      S.closes[m]={at:now, fy:fy.n};
+      S.closeLog.push({m:m, act:"마감", at:now, note:"제"+fy.n+"기 넘기기"});
+    });
+    persistCloses();
+  }
+  if(nx) S.period="fy:"+nx.n;
+  toast("제"+fy.n+"기를 닫았습니다"+(nx?" · "+nx.label+"로 왔습니다":""));
+  render();
+}
+function unrollFy(fy){
+  if(!fy) return;
+  var cv=carryOf(fy.n);
+  var ms=fyMonths(fy), mine=fyLockedByRoll(fy);
+  var other=ms.filter(function(m){ var x=(S.closes||{})[m]; return x && +x.fy!==+fy.n; });
+  if(cv && other.indexOf(ym(cv.date))>=0){
+    alert(monthName(ym(cv.date))+"이 따로 마감되어 있어 이월 전표를 뺄 수 없습니다.\n\n"
+      + "그 달 마감을 먼저 푸신 뒤 다시 눌러 주세요.");
+    return;
+  }
+  if(!cv && !mine.length){ toast("되돌릴 것이 없습니다"); return; }
+  var why=prompt("제"+fy.n+"기를 다시 엽니다.\n\n"
+    + (mine.length ? "· 넘기면서 잠근 "+mine.length+"개월을 풉니다\n" : "")
+    + (other.length ? "· 따로 잠가 둔 "+other.length+"개월은 그대로 둡니다\n" : "")
+    + (cv ? "· 결산 이월 전표("+cv.date+")를 뺍니다 — 삭제이력에 남습니다\n" : "")
+    + "\n고친 뒤 다시 「넘기기」를 누르시면 이월 전표를 새로 만듭니다.\n\n"
+    + "왜 여시나요? (기록에 남습니다)", "");
+  if(why===null) return;
+  var note=String(why||"").trim(), now=new Date().toISOString();
+  var tag="제"+fy.n+"기 되돌리기"+(note?" · "+note:"");
+  if(mine.length){
+    if(!S.closeLog) S.closeLog=[];
+    mine.forEach(function(m){
+      delete S.closes[m];
+      S.closeLog.push({m:m, act:"해제", at:now, note:tag});
+    });
+    persistCloses();
+  }
+  if(cv){
+    var doc=Object.assign({}, cv);
+    delete doc.id;
+    doc.deleted=true; doc.deletedAt=now; doc.deleteNote=tag; doc.unlocked=false;
+    persistVoucher(cv.id, doc);
+  }
+  S.period="fy:"+fy.n;
+  toast("제"+fy.n+"기를 다시 열었습니다");
+  render();
+}
+/* 재무제표 아래 — 기수마다 상태와 넘기기·되돌리기 */
+function fyCard(){
+  var fys=fyList();
+  if(fys.length<2) return null;
+  var now=fyNow(), today=todayISO();
+  var card=el("div",{class:"card", style:"margin-top:16px;"});
+  card.appendChild(el("div",{class:"ch"},[
+    el("span",{text:"사업연도"}),
+    el("span",{class:"tag b", text:"지금 "+(now?now.label:"")})
+  ]));
+  var tw=el("div",{class:"tw"}), tab=el("table");
+  tab.innerHTML='<thead><tr><th style="width:70px">기수</th><th>기간</th>'
+    +'<th class="n" style="width:70px">전표</th><th class="n" style="width:150px">당기순손익</th>'
+    +'<th style="width:160px">상태</th><th style="width:260px"></th></tr></thead>';
+  var tb=el("tbody");
+  fys.forEach(function(f){
+    function inF(v){ var d=String(v.date||""); return d>=f.from && d<=f.to; }
+    var cnt=S.vouchers.filter(function(v){ return inF(v) && !v.carryFy; }).length;
+    var net=buildPL(inF).net;
+    var cv=carryOf(f.n), ended=today>f.to;
+    var ms=fyMonths(f), lk=ms.filter(function(m){ return (S.closes||{})[m]; }).length;
+    var closed = !!cv && lk===ms.length;
+    var st = !ended ? ["진행 중","b"]
+           : closed ? ["닫힘","g"]
+           : cv     ? ["이월함 · 잠금 "+lk+"/"+ms.length,"w"]
+           :          ["끝남 · 이월 안 함","c"];
+    var tr=el("tr");
+    if(S.period==="fy:"+f.n) tr.style.background="var(--accent-soft)";
+    tr.appendChild(el("td",{html:"<b>"+esc(f.label)+"</b>"}));
+    tr.appendChild(el("td",{class:"mut", text:f.from+" ~ "+f.to}));
+    tr.appendChild(el("td",{class:"n", text:String(cnt)}));
+    tr.appendChild(el("td",{class:"n", text:fmt0(net)}));
+    var tdS=el("td"); tdS.appendChild(el("span",{class:"tag "+st[1], text:st[0]})); tr.appendChild(tdS);
+    var tdA=el("td",{style:"text-align:right;white-space:nowrap;"});
+    function btn(t, cls, fn){
+      var b=el("button",{class:"btn sm"+(cls?" "+cls:""), text:t, style:"margin-left:6px;"});
+      b.addEventListener("click", fn); tdA.appendChild(b);
+    }
+    if(S.period!=="fy:"+f.n) btn("보기", "", function(){ S.period="fy:"+f.n; render(); });
+    if(ended && !closed) btn("다음 기수로 넘기기", "pri", function(){ rollFy(f); });
+    if(ended && (cv || fyLockedByRoll(f).length)) btn("되돌리기", "", function(){ unrollFy(f); });
+    tr.appendChild(tdA);
+    tb.appendChild(tr);
+  });
+  tab.appendChild(tb); tw.appendChild(tab); card.appendChild(tw);
+  card.appendChild(el("div",{class:"note", text:
+    "끝난 기수는 「다음 기수로 넘기기」 한 번으로 결산 이월 전표를 만들고 그 기수의 달을 모두 잠근 뒤 다음 기수로 옮겨 갑니다. "
+    + "세무사 결산 조정처럼 고칠 일이 생기면 「되돌리기」로 다시 열고, 고친 뒤 다시 넘기시면 이월 전표를 새로 만듭니다. "
+    + "넘기기 전에 따로 잠가 둔 달은 되돌려도 그대로 잠겨 있습니다."}));
+  return card;
 }
 function carryCard(){
   var R=periodRange();
@@ -3460,9 +3720,11 @@ function carryCard(){
     + "손익계정을 0으로 털고 남은 이익을 처분전이익잉여금으로 옮겨야"
     + " 다음 기수 재무상태표가 맞습니다.</span>";
   var sp=el("span",{style:"margin-left:auto;flex:none;"});
-  var bt=el("button",{class:"btn sm pri", text:"제"+me.n+"기 결산 이월"});
-  bt.addEventListener("click", function(){ makeCarry(me); });
-  sp.appendChild(bt); b.appendChild(sp);
+  var bt0=el("button",{class:"btn sm", text:"이월 전표만", style:"margin-right:6px;"});
+  bt0.addEventListener("click", function(){ makeCarry(me); });
+  var bt=el("button",{class:"btn sm pri", text:"다음 기수로 넘기기"});
+  bt.addEventListener("click", function(){ rollFy(me); });
+  sp.appendChild(bt0); sp.appendChild(bt); b.appendChild(sp);
   return b;
 }
 function viewFS(){
@@ -3594,6 +3856,7 @@ function viewFS(){
     + "맨 오른쪽 「누계」는 사업연도 시작부터 더한 값입니다. 결산 이월 전표는 손익을 0으로 터는 전표라 손익계산서에는 넣지 않습니다."}));
   grid.appendChild(cP);
   wrap.appendChild(grid);
+  var fc=fyCard(); if(fc) wrap.appendChild(fc);
   wrap.appendChild(closeCard());
   return wrap;
 }
@@ -5065,7 +5328,7 @@ function renderView(){
 }
 function render(){
   applyTone();
-  $("#coName").textContent = S.co.name + (S.co.fyLabel ? " · "+S.co.fyLabel : "");
+  $("#coName").textContent = coLabel();
   renderPeriod(); renderNav(); renderStatus(); renderView();
 }
 
