@@ -5830,23 +5830,6 @@ function renderView(){
     acts.appendChild(el("span",{class:"tag "+(Math.abs(g.diff)<0.5?"g":"c"),
       text: Math.abs(g.diff)<0.5 ? "전체 대차 일치" : "전체 차액 "+fmt0(g.diff)}));
   }
-  if(S.view!=="recur"){
-    var rd=recurDue();
-    if(rd.length){
-      var rb0=el("div",{class:"banner w"});
-      rb0.innerHTML = svg("M10 5.6v4.6l3 1.8M10 3.2a6.8 6.8 0 100 13.6 6.8 6.8 0 000-13.6z",17)
-        + "<span><b>만들 때가 된 정기전표가 "+rd.length+"건 있습니다.</b> "
-        + esc(rd.slice(0,2).map(function(x){ return x.date+" "+(x.r.memo||""); }).join(" · "))
-        + (rd.length>2 ? " 외 "+(rd.length-2)+"건" : "") + "</span>";
-      var rsp=el("span",{style:"margin-left:auto;display:flex;gap:7px;flex:none;"});
-      var rb1=el("button",{class:"btn sm pri", text:"한꺼번에 만들기"});
-      rb1.addEventListener("click", makeAllRecur);
-      var rb2=el("button",{class:"btn sm", text:"보러 가기"});
-      rb2.addEventListener("click", function(){ if(!leaveEdit("recur")) return; S.view="recur"; render(); });
-      rsp.appendChild(rb1); rsp.appendChild(rb2); rb0.appendChild(rsp);
-      v.appendChild(rb0);
-    }
-  }
   var node;
   if(S.view==="entry") node=viewEntry();
   else if(S.view==="ledger") node=viewLedger();
